@@ -1,1 +1,53 @@
-txt
+================================================================================
+PROJECT: STOCK ANALYSER
+================================================================================
+
+OVERVIEW
+--------
+Stock Analyser is a modular Python-based backtesting and financial analysis
+toolkit. It fetches historical market data, applies Simple Moving Average (SMA)
+crossover strategies, simulates portfolio performance, and computes key risk
+and return metrics.
+
+PROJECT STRUCTURE (src/)
+------------------------
+1. data_loader.py
+   - Handles market data acquisition using the Yahoo Finance (yfinance) API
+     and pandas.
+   - load_data(ticker, start): Downloads and cleans historical OHLCV data for
+     a single stock ticker.
+   - load_multiple_data(tickers, start): Downloads and cleans closing price
+     data for multiple tickers simultaneously.
+
+2. indicators.py
+   - Computes technical indicators on historical price data.
+   - add_sma(data, short_window, long_window): Calculates short-term and
+     long-term Simple Moving Averages (SMA_Short, SMA_Long) based on closing
+     prices.
+
+3. strategy.py
+   - Implements trading signal generation logic using NumPy.
+   - generate_signals(data): Detects SMA crossover events to generate buy/sell
+     trading signals.
+
+4. backtest.py
+   - Simulates historical trading execution against generated signals.
+   - backtest(data, initial_capital): Tracks cash balance, asset positions,
+     and daily portfolio valuation over the testing period.
+
+5. utils.py
+   - Provides quantitative performance and risk evaluation metrics.
+   - calculate_metrics(data, initial_capital): Returns final portfolio value,
+     percentage return, and total number of executed trades.
+   - compute_returns(data): Calculates periodic percentage returns from
+     closing prices.
+   - compute_volatility(data): Computes annualized return volatility.
+   - max_drawdown(portfolio): Measures the maximum peak-to-trough decline in
+     portfolio value.
+
+KEY DEPENDENCIES
+----------------
+- Python 3
+- pandas
+- numpy
+- yfinance
