@@ -1,1 +1,80 @@
+================================================================================
+PROJECT: STOCK ANALYSER
+================================================================================
 
+OVERVIEW
+--------
+Stock Analyser is a modular Python-based financial analysis, backtesting, and
+watchlist management application. Built with Streamlit caching, SQLite storage,
+and NumPy/pandas analytics, it fetches historical market data, executes Simple
+Moving Average (SMA) crossover strategies, evaluates portfolio risk/return
+metrics, and manages persistent user watchlists.
+
+PROJECT ARCHITECTURE (src/)
+---------------------------
+
+[Configuration & Logging]
+1. config.py
+   - Centralizes application defaults and parameter bounds, including initial
+     capital (100,000), default stock ticker (TCS.NS), and min/max limits for
+     short and long SMA windows.
+
+2. logger.py
+   - Configures application-wide logging to logs/app.log with timestamps and
+     severity levels, automatically creating the logs/ directory if needed.
+
+[Data Acquisition & Services]
+3. data_loader.py
+   - Fetches and cleans historical market data from Yahoo Finance (yfinance)
+     with Streamlit caching (@st.cache_data, 1-hour TTL).
+   - load_data(ticker, start): Downloads OHLCV data for a single ticker.
+   - load_multiple_data(tickers, start): Downloads closing prices for multiple
+     tickers simultaneously.
+
+4. stock_service.py
+   - Provides the StockService class, acting as a service layer over
+     data_loader.py with integrated request logging.
+
+[Strategy, Indicators & Backtesting]
+5. indicators.py
+   - add_sma(data, short_window, long_window): Computes short-term (SMA_Short)
+     and long-term (SMA_Long) moving averages with validation to ensure the
+     short window is strictly smaller than the long window.
+
+6. strategy.py
+   - generate_signals(data): Uses NumPy to detect SMA crossover points and
+     assign trading signals (1 for Buy, -1 for Sell, 0 for Hold).
+
+7. backtest.py
+   - backtest(data, initial_capital=100000): Simulates historical trade
+     execution based on generated signals, tracking cash, asset positions, and
+     daily portfolio valuation.
+
+8. utils.py
+   - Quantitative performance and risk evaluation utilities:
+     * calculate_metrics(data, initial_capital): Returns final portfolio value,
+       percentage return, and total completed trades.
+     * compute_returns(data): Calculates daily portfolio percentage returns.
+     * compute_volatility(data): Computes annualized return volatility.
+     * max_drawdown(portfolio): Measures the maximum peak-to-trough decline.
+
+[Database & Watchlist Management]
+9. database.py
+   - Manages SQLite connectivity (database/stock.db) and schema setup.
+   - create_tables(): Initializes the watchlist table with unique ticker
+     constraints and creation timestamps.
+
+10. watchlist_service.py
+    - Implements CRUD operations for managing saved stock tickers:
+      * add_to_watchlist(ticker): Inserts a new ticker (ignoring duplicates).
+      * get_watchlist(): Retrieves all saved tickers ordered by most recent.
+      * remove_from_watchlist(ticker): Deletes a specified ticker.
+
+KEY DEPENDENCIES
+----------------
+- Python 3
+- streamlit
+- yfinance
+- pandas
+- numpy
+- sqlite3 (Standard Library)
